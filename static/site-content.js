@@ -1,8 +1,81 @@
 (() => {
   const valueAt = (object, path) => path.split(".").reduce((value, part) => value && value[part], object);
   const imageUrl = (path) => new URL(path, document.baseURI).href;
+  const httpsLink = (value) => typeof value === "string" && /^https:\/\/[^\s]+$/i.test(value) ? value : "";
+  const elementWithText = (tag, text, className) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  };
+
+  const renderLists = (content) => {
+    document.querySelectorAll("[data-site-list]").forEach((container) => {
+      const path = container.dataset.siteList;
+      const items = valueAt(content, path);
+      if (!Array.isArray(items)) return;
+      const template = container.firstElementChild;
+      container.replaceChildren(...items.map((item) => {
+        const row = template.cloneNode(true);
+        const fields = row.matches("[data-site-text]") ? [row] : row.querySelectorAll("[data-site-text]");
+        fields.forEach((field) => {
+          const key = field.dataset.siteText.split(".")[3];
+          field.textContent = (key ? item?.[key] : item) ?? "";
+          field.removeAttribute("data-site-text");
+        });
+        return row;
+      }));
+    });
+  };
+
+  const renderProjects = (content) => {
+    const grid = document.querySelector("[data-project-grid]");
+    const projects = valueAt(content, "projects.custom");
+    if (!grid || !Array.isArray(projects)) return;
+    projects.forEach((project) => {
+      if (!project?.title) return;
+      const card = document.createElement("article");
+      card.className = "project-card";
+      if (project.image) {
+        const preview = document.createElement("div");
+        preview.className = "project-image project-evidence";
+        const image = document.createElement("img");
+        image.className = "project-evidence-image";
+        image.src = imageUrl(project.image);
+        image.alt = project.alt || "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        preview.append(image);
+        card.append(preview);
+      }
+      card.append(elementWithText("h3", project.title));
+      if (project.description) card.append(elementWithText("p", project.description, "project-description"));
+      if (project.contribution) {
+        const contribution = elementWithText("p", "", "project-contribution");
+        contribution.append(elementWithText("b", content.projects.contributionLabel || "My contribution"),
+          " - ", project.contribution);
+        card.append(contribution);
+      }
+      const tools = (project.tools || "").split(",").map((tool) => tool.trim()).filter(Boolean);
+      if (tools.length) {
+        const toolList = document.createElement("div");
+        toolList.className = "project-tools";
+        toolList.append(...tools.map((tool) => elementWithText("span", tool)));
+        card.append(toolList);
+      }
+      const href = httpsLink(project.link);
+      if (href) {
+        const link = elementWithText("a", "View project", "button button-outline");
+        link.href = href;
+        card.append(link);
+      }
+      grid.append(card);
+    });
+  };
 
   const applyContent = (content) => {
+    renderLists(content);
+    renderProjects(content);
     document.querySelectorAll("[data-site-text]").forEach((element) => {
       const value = valueAt(content, element.dataset.siteText);
       if (typeof value === "string") element.textContent = value;
@@ -10,7 +83,13 @@
 
     document.querySelectorAll("[data-site-image]").forEach((element) => {
       const value = valueAt(content, `images.${element.dataset.siteImage}`);
-      if (typeof value === "string" && value) element.src = imageUrl(value);
+      if (typeof value === "string" && value) {
+        element.src = imageUrl(value);
+        element.hidden = false;
+      } else if (element.hasAttribute("data-site-image-optional")) {
+        element.removeAttribute("src");
+        element.hidden = true;
+      }
     });
 
     document.querySelectorAll("[data-site-alt]").forEach((element) => {
@@ -23,20 +102,9 @@
       if (typeof value !== "string" || !value) return;
       const href = element.dataset.siteHref === "contact.email"
         ? `mailto:${value}`
-        : (/^https:\/\/[^\s]+$/i.test(value) ? value : "");
+        : httpsLink(value);
       if (href) element.href = href;
     });
-
-    const githubLink = Array.from(document.querySelectorAll(".contact-links a"))
-      .find((element) => element.textContent.trim().startsWith("GitHub"));
-    const githubUrl = valueAt(content, "contact.github");
-    if (githubLink && typeof githubUrl === "string" && /^https:\/\/[^\s]+$/i.test(githubUrl)) {
-      githubLink.href = githubUrl;
-    }
-    const githubLabel = valueAt(content, "contact.githubLabel");
-    const githubText = githubLink && Array.from(githubLink.childNodes)
-      .find((node) => node.nodeType === Node.TEXT_NODE);
-    if (githubText && typeof githubLabel === "string") githubText.textContent = `${githubLabel} `;
 
     const gallery = document.querySelector("[data-photo-gallery]");
     const photos = valueAt(content, "photos.items");

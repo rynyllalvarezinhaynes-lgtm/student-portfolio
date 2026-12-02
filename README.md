@@ -65,13 +65,12 @@ The portfolio and private admin editor use Flask and SQLite. From the repository
 root in PowerShell:
 
 ```powershell
-py -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-py -m pip install -r requirements.txt
-$env:FLASK_SECRET_KEY = (py -c "import secrets; print(secrets.token_hex(32))")
-$env:GITHUB_TOKEN = "your-fine-grained-token"
-py -m flask --app app create-admin
-py -m flask --app app run --debug --port 8000
+python -m pip install -r requirements.txt
+$env:FLASK_SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+python -m flask --app app create-admin
+.\run-admin.ps1
 ```
 
 The admin command prompts for the administrator email and a password of at
@@ -83,19 +82,27 @@ the app permits only one admin account. The local database is ignored by Git.
 
 To let the admin publish to GitHub Pages, create a **fine-grained personal
 access token** for only `rynyllalvarezinhaynes-lgtm/student-portfolio`, with
-**Contents: Read and write** permission. Set it in the same PowerShell window
-before starting Flask, as shown above. Never commit the token or paste it into
-chat. The app commits content to `static/site-content.json` and uploaded images
+**Contents: Read and write** permission. Enter it at the hidden PowerShell
+prompt in `run-admin.ps1`. This keeps it out of command history; it remains
+available only in that terminal session. Never commit the token or paste it
+into chat. The app commits content to `static/site-content.json` and uploaded images
 to `static/uploads/` on `main`; GitHub Pages then rebuilds the public site.
 Without `GITHUB_TOKEN`, the admin reports that GitHub publishing is unavailable
-and won't claim changes were published.
+but still saves edits and uploads to the local Flask app. Add the token to
+publish those changes to GitHub Pages.
+
+After creating the admin account once, you can start the app with
+`.\run-admin.ps1`. It prompts for the token without echoing it; press Enter to
+run in local-only mode.
 
 ## Admin and Hosting
 
-The photo gallery is editable from the admin panel. You can add photos,
-change captions and alt text, remove gallery entries, and replace the existing
-profile/project images. Saving content commits the updated JSON to GitHub;
-uploaded images are committed to the repository as well.
+Use **Projects ? Additional projects** to add or remove cards with a title,
+description, contribution, tools, optional link, and optional image. You can
+also add or remove technical skills, soft skills, About paragraphs, About
+facts, and gallery photos. Existing featured projects have their own text and
+image fields. Uploaded images and other edits take effect when you select
+**Save all content**.
 
 GitHub Pages serves the public portfolio and its JSON content, but cannot run
 the Flask login/editor itself. Run the Flask admin locally or deploy it to

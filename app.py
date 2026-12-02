@@ -7,6 +7,7 @@ import os
 import secrets
 import sqlite3
 import uuid
+from contextlib import closing, contextmanager
 from functools import wraps
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -23,6 +24,19 @@ UPLOAD_FOLDER = ROOT / "static" / "uploads"
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 MAX_CONTENT_LENGTH = 5 * 1024 * 1024
 MAX_GALLERY_PHOTOS = 24
+MAX_LIST_ITEMS = 30
+PROJECT_FIELDS = {
+    "title": "", "description": "", "contribution": "", "tools": "",
+    "link": "", "image": "", "alt": "",
+}
+EDITABLE_LISTS = {
+    "about.paragraphs": "",
+    "about.facts": {"label": "", "value": ""},
+    "skills.technical": {"name": "", "detail": ""},
+    "skills.soft": {"name": "", "detail": ""},
+    "projects.custom": PROJECT_FIELDS,
+    "photos.items": {"image": "", "alt": "", "caption": ""},
+}
 DEFAULT_GITHUB_REPOSITORY = "rynyllalvarezinhaynes-lgtm/student-portfolio"
 
 DEFAULT_CONTENT = {
@@ -63,6 +77,7 @@ DEFAULT_CONTENT = {
     },
     "projects": {
         "contributionLabel": "My contribution",
+        "custom": [],
         "games": {
             "meta": ["01 / GAME CREATION", "FOR FUN"],
             "title": "Games for fun",
@@ -153,6 +168,9 @@ DEFAULT_CONTENT = {
         "profilePortrait": "Portrait of Rynyll A. Inhaynes",
         "profileOutdoors": "Rynyll standing outdoors on a sunny day",
         "games": "RPG Maker XP with Pokémon Essentials, showing a town map being edited.",
+        "rocket": "Screenshot of the rocket launch animation project.",
+        "asteroid": "Screenshot of the Asteroid Defense mini game.",
+        "galaxy": "Screenshot of the Milky Way Explorer project.",
         "lethalMod": "Sprite sheet made for Lethal Mod, a personal Binding of Isaac mod.",
         "pixelArt": "Aseprite open with a pixel-art Squirtle sprite project.",
     },
@@ -178,6 +196,9 @@ DEFAULT_CONTENT = {
         "profilePortrait": "static/images/rynyll-profile.jpg",
         "profileOutdoors": "static/images/rynyll-outdoors.jpg",
         "games": "static/images/pokemon-essentials-rpg-maker-xp.png",
+        "rocket": "",
+        "asteroid": "",
+        "galaxy": "",
         "lethalMod": "static/images/lethal-mod-sprites.png",
         "pixelArt": "static/images/aseprite-pixel-art.png",
     },
@@ -186,7 +207,7 @@ DEFAULT_CONTENT = {
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.config.update(
     SECRET_KEY=os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32),
-    MAX_CONTENT_LENGTH=MAX_CONTENT_LENGTH,
+    MAX_CONTENT_LENGTH=MAX_CONTENT_LENGTH + 64 * 1024,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true",
@@ -197,6 +218,10 @@ class GitHubPublishError(Exception):
     def __init__(self, message, status_code=502):
         super().__init__(message)
         self.status_code = status_code
+
+
+def github_publishing_configured():
+    return bool(os.environ.get("GITHUB_TOKEN", "").strip())
 
 
 def github_repository():
@@ -285,15 +310,20 @@ def database_path():
     return INSTANCE / "portfolio.sqlite3"
 
 
+@contextmanager
 def connect_db():
     path = database_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(path)
-    connection.row_factory = sqlite3.Row
-    return connection
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.row_factory = sqlite3.Row
+        yield connection
 
 
 def initialize_database():
+    try:
+        published = json.loads((ROOT / "static/site-content.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        published = DEFAULT_CONTENT
     with connect_db() as connection:
         connection.execute(
             "CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL)"
@@ -303,7 +333,7 @@ def initialize_database():
         )
         connection.execute(
             "INSERT OR IGNORE INTO site_content (id, content_json) VALUES (1, ?)",
-            (json.dumps(DEFAULT_CONTENT, ensure_ascii=False),),
+            (json.dumps(published, ensure_ascii=False),),
         )
 
 
@@ -327,8 +357,8 @@ def merge_content_defaults(default, stored, path=""):
             for key, value in default.items()
         }
     if isinstance(default, list):
-        if path == "photos.items" and isinstance(stored, list):
-            return stored
+        if path in EDITABLE_LISTS and isinstance(stored, list):
+            return [merge_content_defaults(EDITABLE_LISTS[path], item) for item in stored]
         if not isinstance(stored, list) or len(stored) != len(default):
             return copy.deepcopy(default)
         return [
@@ -354,6 +384,10 @@ def require_csrf():
     supplied = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token", "")
     expected = session.get("csrf_token", "")
     if not expected or not secrets.compare_digest(supplied, expected):
+        if request.path.startswith("/api/"):
+            response = jsonify({"error": "The form expired. Reload the page and try again."})
+            response.status_code = 400
+            abort(response)
         abort(400, description="The form expired. Reload the page and try again.")
 
 
@@ -361,6 +395,8 @@ def admin_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if not session.get("admin_id"):
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Your session expired. Sign in again to continue."}), 401
             return redirect(url_for("admin_login", next=request.path))
         return view(*args, **kwargs)
     return wrapped
@@ -372,12 +408,13 @@ def validate_content_shape(template, value, path="content"):
             raise ValueError(f"{path} has an unexpected structure.")
         return {key: validate_content_shape(template[key], value[key], f"{path}.{key}") for key in template}
     if isinstance(template, list):
-        if path == "content.photos.items":
-            if not isinstance(value, list) or len(value) > MAX_GALLERY_PHOTOS:
-                raise ValueError(f"{path} must contain no more than {MAX_GALLERY_PHOTOS} photos.")
-            photo_template = {"image": "", "alt": "", "caption": ""}
+        list_path = path.removeprefix("content.")
+        if list_path in EDITABLE_LISTS:
+            limit = MAX_GALLERY_PHOTOS if list_path == "photos.items" else MAX_LIST_ITEMS
+            if not isinstance(value, list) or len(value) > limit:
+                raise ValueError(f"{path} must contain no more than {limit} items.")
             return [
-                validate_content_shape(photo_template, item, f"{path}[{index}]")
+                validate_content_shape(EDITABLE_LISTS[list_path], item, f"{path}[{index}]")
                 for index, item in enumerate(value)
             ]
         if not isinstance(value, list) or len(value) != len(template):
@@ -389,6 +426,13 @@ def validate_content_shape(template, value, path="content"):
         return value
     if not isinstance(value, str) or len(value) > 5000:
         raise ValueError(f"{path} must be text of at most 5,000 characters.")
+    if path.startswith("content.projects.custom["):
+        if path.endswith(".title") and not value.strip():
+            raise ValueError("Enter a title for every new project.")
+        if path.endswith(".link") and value and (
+            not value.startswith("https://") or len(value) <= 8 or any(char.isspace() for char in value)
+        ):
+            raise ValueError("Project links must start with https:// and contain no spaces.")
     if (path.startswith("content.images.") or path.endswith(".image")) and value:
         normalized = value.replace("\\", "/").lstrip("/")
         if ".." in normalized.split("/") or not (
@@ -400,12 +444,43 @@ def validate_content_shape(template, value, path="content"):
 
 
 def publish_content(content):
+    publish_uploaded_images(content)
     encoded = (json.dumps(content, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     return publish_github_file(
         "static/site-content.json",
         encoded,
         "Update portfolio content from admin",
     )
+
+
+def publish_uploaded_images(content):
+    branch = os.environ.get("GITHUB_BRANCH", "main").strip()
+    branch_query = quote(branch, safe="")
+    image_paths = set(content["images"].values())
+    image_paths.update(photo["image"] for photo in content["photos"]["items"])
+    image_paths.update(project["image"] for project in content["projects"]["custom"])
+    for image_path in image_paths:
+        if not image_path.startswith("static/uploads/"):
+            continue
+        encoded_path = quote(image_path, safe="/")
+        existing = github_api_request(
+            "GET",
+            f"contents/{encoded_path}?ref={branch_query}",
+            allow_not_found=True,
+        )
+        if existing:
+            continue
+        local_path = UPLOAD_FOLDER / Path(image_path).name
+        if not local_path.is_file():
+            raise GitHubPublishError(
+                f"Uploaded image {image_path} is missing from this server.",
+                409,
+            )
+        publish_github_file(
+            image_path,
+            local_path.read_bytes(),
+            "Publish portfolio image from admin",
+        )
 
 
 @app.get("/")
@@ -468,7 +543,7 @@ def admin_content():
     return jsonify({
         "content": current_content(),
         "csrfToken": csrf_token(),
-        "githubPublishingConfigured": bool(os.environ.get("GITHUB_TOKEN", "").strip()),
+        "githubPublishingConfigured": github_publishing_configured(),
         "githubRepository": os.environ.get("GITHUB_REPOSITORY", DEFAULT_GITHUB_REPOSITORY),
         "githubBranch": os.environ.get("GITHUB_BRANCH", "main"),
     })
@@ -488,13 +563,19 @@ def save_content():
     encoded = json.dumps(validated, ensure_ascii=False)
     if len(encoded.encode("utf-8")) > 256 * 1024:
         return jsonify({"error": "The content is too large to save."}), 413
-    try:
-        publish_content(validated)
-    except GitHubPublishError as error:
-        return jsonify({"error": str(error)}), error.status_code
+    if github_publishing_configured():
+        try:
+            publish_content(validated)
+        except GitHubPublishError as error:
+            return jsonify({"error": str(error)}), error.status_code
     with connect_db() as connection:
         connection.execute("UPDATE site_content SET content_json = ? WHERE id = 1", (encoded,))
-    return jsonify({"ok": True, "message": "Content saved and published to GitHub Pages."})
+    message = (
+        "Content saved and published to GitHub Pages."
+        if github_publishing_configured()
+        else "Content saved on this server only. Configure GITHUB_TOKEN to publish it to GitHub Pages."
+    )
+    return jsonify({"ok": True, "published": github_publishing_configured(), "message": message})
 
 
 @app.post("/api/admin/images")
@@ -503,7 +584,7 @@ def upload_image():
     require_csrf()
     slot = request.form.get("slot", "")
     file = request.files.get("image")
-    if slot not in DEFAULT_CONTENT["images"] and slot != "gallery":
+    if slot not in DEFAULT_CONTENT["images"] and slot not in {"gallery", "project"}:
         return jsonify({"error": "Unknown image slot."}), 400
     if not file or not file.filename:
         return jsonify({"error": "Choose an image file first."}), 400
@@ -519,33 +600,12 @@ def upload_image():
     UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}{extension}"
     image_path = f"static/uploads/{filename}"
-    try:
-        publish_github_file(
-            image_path,
-            image_data,
-            "Upload portfolio gallery photo" if slot == "gallery" else "Update portfolio image",
-        )
-    except GitHubPublishError as error:
-        return jsonify({"error": str(error)}), error.status_code
     (UPLOAD_FOLDER / filename).write_bytes(image_data)
-    if slot == "gallery":
-        return jsonify({
-            "ok": True,
-            "path": image_path,
-            "message": "Photo uploaded to GitHub. Save all content to add it to the live gallery.",
-        })
-
-    content = current_content()
-    content["images"][slot] = image_path
-    with connect_db() as connection:
-        connection.execute(
-            "UPDATE site_content SET content_json = ? WHERE id = 1",
-            (json.dumps(content, ensure_ascii=False),),
-        )
     return jsonify({
         "ok": True,
-        "path": content["images"][slot],
-        "message": "Image uploaded to GitHub. Save all content to publish the change.",
+        "path": image_path,
+        "published": False,
+        "message": "Image added to the draft. Save all content to apply the change.",
     })
 
 

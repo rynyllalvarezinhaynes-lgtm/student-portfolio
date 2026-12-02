@@ -138,18 +138,20 @@
             <span class="earth-caption">HOME · EARTH</span>
           </div>
           <div class="about-copy reveal">
-            <p data-site-text="about.paragraphs.0">
-              Hi, I’m Rynyll A. Inhaynes, a third-year Bachelor of Science in
-              Information Technology student. I’m curious about how digital
-              things work and enjoy turning ideas into small, playful projects.
-            </p>
-            <p data-site-text="about.paragraphs.1">
-              Outside of class, I make games, create pixel-art sprites, and
-              build mods for my own playthroughs. I’m also learning through
-              JavaScript and animation experiments. I hope to keep improving,
-              try new ideas, and make more things people can enjoy.
-            </p>
-            <div class="about-facts">
+            <div data-site-list="about.paragraphs">
+              <p data-site-text="about.paragraphs.0">
+                Hi, I’m Rynyll A. Inhaynes, a third-year Bachelor of Science in
+                Information Technology student. I’m curious about how digital
+                things work and enjoy turning ideas into small, playful projects.
+              </p>
+              <p data-site-text="about.paragraphs.1">
+                Outside of class, I make games, create pixel-art sprites, and
+                build mods for my own playthroughs. I’m also learning through
+                JavaScript and animation experiments. I hope to keep improving,
+                try new ideas, and make more things people can enjoy.
+              </p>
+            </div>
+            <div class="about-facts" data-site-list="about.facts">
               <div><span data-site-text="about.facts.0.label">STUDYING</span><strong data-site-text="about.facts.0.value">BSIT · 3RD YEAR</strong></div>
               <div><span data-site-text="about.facts.1.label">INTERESTS</span><strong data-site-text="about.facts.1.value">GAMES · MODDING · PIXEL ART</strong></div>
               <div><span data-site-text="about.facts.2.label">GOAL</span><strong data-site-text="about.facts.2.value">BUILD BETTER THINGS</strong></div>
@@ -202,6 +204,7 @@
 
             <article class="project-card work-slide" id="project-rocket" role="group" aria-label="Project 2 of 3">
               <div class="project-image project-artwork rocket-demo" data-rocket-demo>
+                <img class="project-upload-preview" data-site-image="rocket" data-site-image-optional data-site-alt="imageAlts.rocket" alt="Screenshot of the rocket launch animation project." hidden />
                 <span class="project-art-kicker" aria-hidden="true">JAVASCRIPT FLIGHT TEST</span>
                 <span class="rocket-planet" aria-hidden="true"></span>
                 <span class="rocket-star rocket-star-one" aria-hidden="true">✦</span>
@@ -227,11 +230,12 @@
             </article>
 
             <article class="project-card work-slide" id="project-asteroid-game" role="group" aria-label="Project 3 of 3">
-              <div class="project-image asteroid-cover" aria-hidden="true">
-                <span class="asteroid-cover-title" data-site-text="projects.asteroid.title">ASTEROID DEFENSE</span>
-                <span class="asteroid-cover-orbit"></span>
-                <span class="asteroid-cover-rock asteroid-rock-one"></span>
-                <span class="asteroid-cover-rock asteroid-rock-two"></span>
+              <div class="project-image asteroid-cover">
+                <img class="project-upload-preview" data-site-image="asteroid" data-site-image-optional data-site-alt="imageAlts.asteroid" alt="Screenshot of the Asteroid Defense mini game." hidden />
+                <span class="asteroid-cover-title" data-site-text="projects.asteroid.title" aria-hidden="true">ASTEROID DEFENSE</span>
+                <span class="asteroid-cover-orbit" aria-hidden="true"></span>
+                <span class="asteroid-cover-rock asteroid-rock-one" aria-hidden="true"></span>
+                <span class="asteroid-cover-rock asteroid-rock-two" aria-hidden="true"></span>
               </div>
               <div class="project-meta"><span data-site-text="projects.asteroid.meta.0">03 / MINI GAME</span><span data-site-text="projects.asteroid.meta.1">CLICK TO SHOOT</span></div>
               <h3 data-site-text="projects.asteroid.title">Asteroid Defense</h3>
@@ -267,6 +271,7 @@
           </div>
           <div class="galaxy-copy">
             <p class="project-meta"><span data-site-text="projects.galaxy.meta.0">03 / INTERACTIVE ART</span><span data-site-text="projects.galaxy.meta.1">3D EXPLORER</span></p>
+            <img class="galaxy-upload-preview" data-site-image="galaxy" data-site-image-optional data-site-alt="imageAlts.galaxy" alt="Screenshot of the Milky Way Explorer project." hidden />
             <h3 id="galaxy-title"><span data-site-text="projects.galaxy.titleLead">Milky Way </span><em data-site-text="projects.galaxy.titleAccent">Explorer.</em></h3>
             <p class="galaxy-description" data-site-text="projects.galaxy.description">
               A stylized, interactive 3D view of a spiral galaxy. Rotate the star
@@ -280,7 +285,7 @@
           </div>
         </article>
 
-        <div class="project-grid">
+        <div class="project-grid" data-project-grid>
           <article class="project-card reveal" id="project-lethal-mod">
             <div class="project-image project-evidence">
               <img
@@ -353,7 +358,7 @@
             <div class="skill-panel reveal">
               <p class="skill-panel-label" data-site-text="skills.technicalLabel">01 / TECHNICAL SKILLS</p>
               <h3 data-site-text="skills.technicalHeading">Things I can make with</h3>
-              <ul class="skill-list">
+              <ul class="skill-list" data-site-list="skills.technical">
                 <li><b data-site-text="skills.technical.0.name">Web basics</b><span data-site-text="skills.technical.0.detail">HTML · CSS · JavaScript</span></li>
                 <li><b data-site-text="skills.technical.1.name">Interactive visuals</b><span data-site-text="skills.technical.1.detail">Canvas API · CSS animation</span></li>
                 <li><b data-site-text="skills.technical.2.name">Game making</b><span data-site-text="skills.technical.2.detail">RPG Maker XP · Pokémon Essentials</span></li>
@@ -364,7 +369,7 @@
             <div class="skill-panel reveal">
               <p class="skill-panel-label" data-site-text="skills.softLabel">02 / SOFT SKILLS</p>
               <h3 data-site-text="skills.softHeading">How I like to work</h3>
-              <ul class="soft-skill-list">
+              <ul class="soft-skill-list" data-site-list="skills.soft">
                 <li><span data-site-text="skills.soft.0.name">Curiosity</span><p data-site-text="skills.soft.0.detail">I enjoy exploring how things work and learning new tools.</p></li>
                 <li><span data-site-text="skills.soft.1.name">Creativity</span><p data-site-text="skills.soft.1.detail">I like finding playful ways to bring ideas to life.</p></li>
                 <li><span data-site-text="skills.soft.2.name">Problem-solving</span><p data-site-text="skills.soft.2.detail">I experiment, adjust, and keep working toward a solution.</p></li>
@@ -385,7 +390,7 @@
           <div class="contact-links">
             <a class="button button-light" data-site-href="contact.email" href="mailto:rynyllclashroyale@gmail.com"><span data-site-text="contact.emailLabel">Email me</span> <span aria-hidden="true">↗</span></a>
             <a class="button button-outline" data-site-href="contact.facebook" href="https://www.facebook.com/rynyll.alvarez.inhaynes" target="_blank" rel="noopener noreferrer"><span data-site-text="contact.facebookLabel">Facebook</span> <span aria-hidden="true">↗</span></a>
-            <a class="button button-outline" href="https://github.com/rynyllalvarezinhaynes-lgtm" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="button button-outline" href="https://github.com/rynyllalvarezinhaynes-lgtm" target="_blank" rel="noopener noreferrer" data-site-href="contact.github"><span data-site-text="contact.githubLabel">GitHub</span> <span aria-hidden="true">↗</span></a>
           </div>
         </div>
         <footer class="site-footer">

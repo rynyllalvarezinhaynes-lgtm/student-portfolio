@@ -285,6 +285,10 @@ a:focus-visible {
   object-fit: cover;
 }
 
+.image-field img[hidden] {
+  display: none;
+}
+
 .image-field code {
   overflow-wrap: anywhere;
   color: #b7bbca;
@@ -363,8 +367,8 @@ a:focus-visible {
 
 .gallery-add {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: start;
   gap: 0.8rem 1rem;
   padding: 1rem;
   border: 1px dashed rgba(255, 255, 255, 0.24);
@@ -376,9 +380,21 @@ a:focus-visible {
   margin: 0;
 }
 
-.gallery-add > input[type="file"] {
+.gallery-add-field {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.gallery-add-field input[type="file"] {
+  min-width: 0;
   padding: 0.45rem;
   font-size: 0.76rem;
+}
+
+.gallery-add > .admin-button {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
 .admin-status {
@@ -411,4 +427,14 @@ a:focus-visible {
   .gallery-edit-card {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.project-image-preview {
+  display: block;
+  max-width: min(100%, 18rem);
+  max-height: 12rem;
+  object-fit: contain;
+}
+
+.project-image-preview[hidden] {
+  display: none;
 }

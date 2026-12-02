@@ -14,11 +14,38 @@
   const imageNames = {
     profilePortrait: "Profile portrait",
     profileOutdoors: "Outdoor portrait",
-    games: "Games project",
+    games: "Games project image",
+    rocket: "Rocket project image",
+    asteroid: "Asteroid project image",
+    galaxy: "Galaxy project image",
     lethalMod: "Lethal Mod project",
     pixelArt: "Pixel art project",
   };
   let content;
+  let busy = false;
+  const lists = {
+    "about.paragraphs": ["paragraph", ""],
+    "about.facts": ["fact", { label: "", value: "" }],
+    "skills.technical": ["technical skill", { name: "", detail: "" }],
+    "skills.soft": ["soft skill", { name: "", detail: "" }],
+    "projects.custom": ["project", {
+      title: "", description: "", contribution: "", tools: "", link: "", image: "", alt: "",
+    }],
+  };
+  const editorPanels = document.querySelectorAll(".admin-panel");
+
+  const setBusy = (value) => {
+    busy = value;
+    editorPanels.forEach((panel) => { panel.inert = value; });
+    saveButton.disabled = value;
+  };
+
+  const updateField = (path, value) => {
+    const parts = path.split(".");
+    const key = parts.pop();
+    const target = parts.reduce((parent, part) => parent[part], content);
+    target[key] = value;
+  };
 
   const humanize = (value) => value
     .replace(/([a-z])([A-Z])/g, "$1 $2")
@@ -43,29 +70,137 @@
     const response = await fetch(url, options);
     const contentType = response.headers.get("Content-Type") || "";
     const data = contentType.includes("application/json") ? await response.json() : {};
-    if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+    if (!response.ok || !contentType.includes("application/json")) {
+      throw new Error(data.error || `Request failed (${response.status}).`);
+    }
     return data;
+  };
+
+  const actionButton = (label, onClick) => {
+    const button = document.createElement("button");
+    button.className = "admin-button admin-button-secondary";
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", onClick);
+    return button;
+  };
+
+  const uploadImage = async (slot, file) => {
+    const body = new FormData();
+    body.append("slot", slot);
+    body.append("image", file);
+    setBusy(true);
+    setStatus("Uploading image...");
+    try {
+      const result = await requestJson("/api/admin/images", {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken },
+        body,
+      });
+      setStatus(result.message);
+      return result.path;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const appendProjectImage = (parent, path, value) => {
+    const label = document.createElement("label");
+    label.className = "content-field";
+    label.textContent = "Project image (optional)";
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".jpg,.jpeg,.png,.webp,.gif";
+    label.append(input);
+    const preview = document.createElement("img");
+    preview.className = "project-image-preview";
+    preview.alt = "";
+    const applyImage = (image) => {
+      preview.hidden = !image;
+      if (image) preview.src = image;
+      else preview.removeAttribute("src");
+      remove.disabled = !image;
+      updateField(path, image);
+    };
+    const remove = actionButton("Remove image", () => applyImage(""));
+    const upload = actionButton("Upload image", async () => {
+      if (!input.files[0] || busy) return;
+      try {
+        applyImage(await uploadImage("project", input.files[0]));
+        input.value = "";
+        upload.disabled = true;
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+    upload.disabled = true;
+    input.addEventListener("change", () => { upload.disabled = !input.files[0]; });
+    applyImage(value);
+    parent.append(preview, label, upload, remove);
   };
 
   const appendTextFields = (parent, value, path, depth) => {
     if (typeof value === "string") {
+      if (path.startsWith("projects.custom.") && path.endsWith(".image")) {
+        appendProjectImage(parent, path, value);
+        return;
+      }
       const wrapper = document.createElement("label");
       wrapper.className = "content-field";
       wrapper.htmlFor = `field-${path.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
       const label = document.createElement("span");
-      label.textContent = fieldLabel(path);
+      label.textContent = path.startsWith("projects.custom.") && path.endsWith(".tools")
+        ? "Tools (comma-separated)"
+        : fieldLabel(path);
       const textarea = document.createElement("textarea");
       textarea.id = wrapper.htmlFor;
-      textarea.dataset.contentPath = path;
       textarea.value = value;
       textarea.rows = value.length > 110 ? 4 : 2;
       textarea.maxLength = 5000;
+      textarea.addEventListener("input", () => updateField(path, textarea.value));
+      if (path.startsWith("projects.custom.") && path.endsWith(".title")) textarea.required = true;
       wrapper.append(label, textarea);
       parent.appendChild(wrapper);
       return;
     }
 
     if (Array.isArray(value)) {
+      const editable = lists[path];
+      if (editable) {
+        const [name, template] = editable;
+        const list = document.createElement("fieldset");
+        list.className = "content-subsection";
+        const legend = document.createElement("legend");
+        legend.textContent = path === "projects.custom" ? "Additional projects" : fieldLabel(path);
+        list.append(legend);
+        const renderItems = () => {
+          list.replaceChildren(legend);
+          value.forEach((item, index) => {
+            const row = document.createElement("fieldset");
+            row.className = "content-subsection";
+            const title = document.createElement("legend");
+            title.textContent = `${humanize(name)} ${index + 1}`;
+            row.append(title);
+            appendTextFields(row, item, `${path}.${index}`, depth + 1);
+            row.append(actionButton(`Remove ${name}`, () => {
+              value.splice(index, 1);
+              renderItems();
+              list.lastElementChild.focus();
+            }));
+            list.append(row);
+          });
+          const add = actionButton(`Add ${name}`, () => {
+            value.push(structuredClone(template));
+            renderItems();
+            list.children[list.children.length - 2]?.querySelector("textarea")?.focus();
+          });
+          add.disabled = value.length >= 30;
+          list.append(add);
+        };
+        renderItems();
+        parent.append(list);
+        return;
+      }
       value.forEach((item, index) => {
         const itemPath = `${path}.${index}`;
         if (item && typeof item === "object" && !Array.isArray(item)) {
@@ -105,7 +240,8 @@
       const title = document.createElement("h3");
       title.textContent = imageNames[slot] || humanize(slot);
       const preview = document.createElement("img");
-      preview.src = path;
+      preview.hidden = !path;
+      if (path) preview.src = path;
       preview.alt = "";
       preview.loading = "lazy";
       const currentPath = document.createElement("code");
@@ -125,23 +261,15 @@
         upload.disabled = !input.files || input.files.length === 0;
       });
       upload.addEventListener("click", async () => {
-        if (!input.files || !input.files[0]) return;
+        if (!input.files || !input.files[0] || busy) return;
         upload.disabled = true;
-        setStatus(`Uploading ${title.textContent.toLowerCase()}...`);
         try {
-          const body = new FormData();
-          body.append("slot", slot);
-          body.append("image", input.files[0]);
-          const result = await requestJson("/api/admin/images", {
-            method: "POST",
-            headers: { "X-CSRF-Token": csrfToken },
-            body,
-          });
-          content.images[slot] = result.path;
-          preview.src = result.path;
-          currentPath.textContent = result.path;
+          const path = await uploadImage(slot, input.files[0]);
+          content.images[slot] = path;
+          preview.src = path;
+          preview.hidden = false;
+          currentPath.textContent = path;
           input.value = "";
-          setStatus(result.message);
         } catch (error) {
           setStatus(error.message, true);
           upload.disabled = false;
@@ -192,7 +320,7 @@
       removeButton.addEventListener("click", () => {
         content.photos.items.splice(index, 1);
         renderPhotoFields();
-        setStatus("Photo removed from the draft. Save all content to publish the change.");
+        setStatus("Photo removed from the draft. Save all content to apply the change.");
       });
       fields.append(captionLabel, altLabel, path, removeButton);
       card.append(preview, fields);
@@ -208,7 +336,7 @@
   };
 
   photoUploadButton.addEventListener("click", async () => {
-    if (!content) return;
+    if (!content || busy) return;
     if (!photoFile.files || !photoFile.files[0]) {
       setStatus("Choose a photo file first.", true);
       return;
@@ -218,18 +346,10 @@
       return;
     }
     photoUploadButton.disabled = true;
-    setStatus("Uploading photo to GitHub...");
     try {
-      const body = new FormData();
-      body.append("slot", "gallery");
-      body.append("image", photoFile.files[0]);
-      const result = await requestJson("/api/admin/images", {
-        method: "POST",
-        headers: { "X-CSRF-Token": csrfToken },
-        body,
-      });
+      const path = await uploadImage("gallery", photoFile.files[0]);
       content.photos.items.push({
-        image: result.path,
+        image: path,
         alt: photoAlt.value.trim(),
         caption: photoCaption.value.trim(),
       });
@@ -237,7 +357,6 @@
       photoAlt.value = "";
       photoCaption.value = "";
       renderPhotoFields();
-      setStatus(result.message);
     } catch (error) {
       setStatus(error.message, true);
       photoUploadButton.disabled = false;
@@ -245,14 +364,14 @@
   });
 
   const loadContent = async () => {
+    saveButton.disabled = true;
     setStatus("Loading portfolio content...");
     try {
       const result = await requestJson("/api/admin/content");
       content = result.content;
       githubStatus.textContent = result.githubPublishingConfigured
-        ? `Connected to ${result.githubRepository} (${result.githubBranch}). Saving content publishes changes to GitHub Pages.`
-        : "GitHub publishing is not configured. Set GITHUB_TOKEN on the Flask server before uploading or saving changes.";
-      githubStatus.classList.toggle("is-error", !result.githubPublishingConfigured);
+        ? `GitHub publishing configured for ${result.githubRepository} (${result.githubBranch}). Saving content publishes changes to GitHub Pages.`
+        : "GitHub publishing is not configured. Uploads and edits still save locally; set GITHUB_TOKEN on the Flask server to publish them to GitHub Pages.";
       contentFields.replaceChildren();
       Object.entries(content).forEach(([key, value]) => {
         if (key === "images") return;
@@ -268,8 +387,10 @@
       });
       renderImageFields(content.images);
       renderPhotoFields();
-      setStatus("Content loaded. Remember to save your text edits.");
+      saveButton.disabled = false;
+      setStatus("Content loaded.");
     } catch (error) {
+      content = undefined;
       setStatus(error.message, true);
       saveButton.disabled = true;
     }
@@ -277,16 +398,10 @@
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!content) return;
-    saveButton.disabled = true;
+    if (!content || busy) return;
+    setBusy(true);
     setStatus("Saving portfolio content...");
     try {
-      contentFields.querySelectorAll("[data-content-path]").forEach((field) => {
-        const parts = field.dataset.contentPath.split(".");
-        const key = parts.pop();
-        const target = parts.reduce((value, part) => value[part], content);
-        target[key] = field.value;
-      });
       const result = await requestJson("/api/admin/content", {
         method: "PUT",
         headers: {
@@ -295,11 +410,11 @@
         },
         body: JSON.stringify({ content }),
       });
-      setStatus(result.message || "Portfolio content saved and published to GitHub Pages.");
+      setStatus(result.message || "Portfolio content saved.");
     } catch (error) {
       setStatus(error.message, true);
     } finally {
-      saveButton.disabled = false;
+      setBusy(false);
     }
   });
 
