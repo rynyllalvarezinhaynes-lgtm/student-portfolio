@@ -91,9 +91,11 @@ Without `GITHUB_TOKEN`, the admin reports that GitHub publishing is unavailable
 but still saves edits and uploads to the local Flask app. Add the token to
 publish those changes to GitHub Pages.
 
-After creating the admin account once, you can start the app with
-`.\run-admin.ps1`. It prompts for the token without echoing it; press Enter to
-run in local-only mode.
+After creating the admin account once, start the app with `.\run-admin.ps1`.
+If a token is already configured, the launcher uses it. Otherwise, enter it at
+the hidden prompt or press Enter to run in local-only mode. Select
+**Save and publish** to push edits to GitHub. The public portfolio shows the
+changes after GitHub Pages deploys. **Save locally** updates the Flask site.
 
 ## Admin and Hosting
 

@@ -23,6 +23,7 @@
   };
   let content;
   let busy = false;
+  let publishOnSave = false;
   const lists = {
     "about.paragraphs": ["paragraph", ""],
     "about.facts": ["fact", { label: "", value: "" }],
@@ -378,9 +379,11 @@
     try {
       const result = await requestJson("/api/admin/content");
       content = result.content;
-      githubStatus.textContent = result.githubPublishingConfigured
-        ? `GitHub publishing configured for ${result.githubRepository} (${result.githubBranch}). Saving content publishes changes to GitHub Pages.`
-        : "GitHub publishing is not configured. Uploads and edits still save locally; set GITHUB_TOKEN on the Flask server to publish them to GitHub Pages.";
+      publishOnSave = result.githubPublishingConfigured;
+      githubStatus.textContent = publishOnSave
+        ? `Saves push to ${result.githubRepository} (${result.githubBranch}). The live site updates after GitHub Pages deploys.`
+        : "Local-only mode. Restart with run-admin.ps1 and enter a GitHub token to update the live site.";
+      saveButton.textContent = publishOnSave ? "Save and publish" : "Save locally";
       contentFields.replaceChildren();
       Object.entries(content).forEach(([key, value]) => {
         if (key === "images") return;
@@ -409,7 +412,7 @@
     event.preventDefault();
     if (!content || busy) return;
     setBusy(true);
-    setStatus("Saving portfolio content...");
+    setStatus(publishOnSave ? "Saving and pushing to GitHub..." : "Saving portfolio content locally...");
     try {
       const result = await requestJson("/api/admin/content", {
         method: "PUT",
@@ -417,7 +420,7 @@
           "Content-Type": "application/json",
           "X-CSRF-Token": csrfToken,
         },
-        body: JSON.stringify({ content }),
+        body: JSON.stringify({ content, publish: publishOnSave }),
       });
       setStatus(result.message || "Portfolio content saved.");
     } catch (error) {

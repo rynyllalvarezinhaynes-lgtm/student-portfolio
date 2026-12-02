@@ -556,6 +556,9 @@ def save_content():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or "content" not in payload:
         return jsonify({"error": "A content object is required."}), 400
+    publishing = github_publishing_configured()
+    if payload.get("publish") is True and not publishing:
+        return jsonify({"error": "Publishing requires GITHUB_TOKEN. Set it and restart the admin."}), 503
     try:
         validated = validate_content_shape(DEFAULT_CONTENT, payload["content"])
     except ValueError as error:
@@ -563,7 +566,7 @@ def save_content():
     encoded = json.dumps(validated, ensure_ascii=False)
     if len(encoded.encode("utf-8")) > 256 * 1024:
         return jsonify({"error": "The content is too large to save."}), 413
-    if github_publishing_configured():
+    if publishing:
         try:
             publish_content(validated)
         except GitHubPublishError as error:
@@ -571,11 +574,11 @@ def save_content():
     with connect_db() as connection:
         connection.execute("UPDATE site_content SET content_json = ? WHERE id = 1", (encoded,))
     message = (
-        "Content saved and published to GitHub Pages."
-        if github_publishing_configured()
+        "Content saved and pushed to GitHub. The live site updates after GitHub Pages deploys."
+        if publishing
         else "Content saved on this server only. Configure GITHUB_TOKEN to publish it to GitHub Pages."
     )
-    return jsonify({"ok": True, "published": github_publishing_configured(), "message": message})
+    return jsonify({"ok": True, "published": publishing, "message": message})
 
 
 @app.post("/api/admin/images")

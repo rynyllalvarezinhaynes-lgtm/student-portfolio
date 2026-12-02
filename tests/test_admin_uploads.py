@@ -125,6 +125,17 @@ class AdminUploadTests(unittest.TestCase):
         self.assertFalse(response.get_json()["published"])
         publish.assert_not_called()
 
+    def test_publish_request_requires_github_token(self):
+        content = portfolio_app.current_content()
+        content["siteTitle"] = "Unpublished change"
+        response = self.client.put(
+            "/api/admin/content",
+            json={"content": content, "publish": True},
+            headers={"X-CSRF-Token": self.csrf_token},
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertNotEqual(portfolio_app.current_content()["siteTitle"], "Unpublished change")
+
     def test_local_uploads_are_published_before_content_when_token_is_added(self):
         local_upload = self.upload("project", b"\x89PNG\r\n\x1a\nproject-image")
         image_path = local_upload.get_json()["path"]
@@ -146,7 +157,7 @@ class AdminUploadTests(unittest.TestCase):
             ):
                 response = self.client.put(
                     "/api/admin/content",
-                    json={"content": content},
+                    json={"content": content, "publish": True},
                     headers={"X-CSRF-Token": self.csrf_token},
                 )
         self.assertEqual(response.status_code, 200)

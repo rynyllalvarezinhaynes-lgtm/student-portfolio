@@ -131,7 +131,7 @@
   };
 
   const readJson = async (url) => {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: "no-cache" });
     if (!response.ok) throw new Error(`Content request failed (${response.status}).`);
     return response.json();
   };
