@@ -9,7 +9,7 @@ animated starfield with a passing space station and satellite, and a scrollable
 project slider. Its private admin editor lets the sole administrator update
 portfolio text, project details, and images. It introduces Rynyll A. Inhaynes,
 a third-year BSIT student interested in game making, modding, pixel art, and
-JavaScript animation.
+JavaScript animation. The public site also has an admin-managed photo gallery.
 
 ## About
 
@@ -69,29 +69,49 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 py -m pip install -r requirements.txt
 $env:FLASK_SECRET_KEY = (py -c "import secrets; print(secrets.token_hex(32))")
+$env:GITHUB_TOKEN = "your-fine-grained-token"
 py -m flask --app app create-admin
-py -m flask --app app run --debug
+py -m flask --app app run --debug --port 8000
 ```
 
 The admin command prompts for the administrator email and a password of at
 least 12 characters. Keep those credentials private; they are not stored in
-this repository. Open `http://127.0.0.1:5000` for the portfolio and
-`http://127.0.0.1:5000/admin` to sign in. There is no public registration, and
+this repository. Open `http://127.0.0.1:8000` for the portfolio and
+`http://127.0.0.1:8000/admin` to sign in. Port 8000 is used because some Windows
+setups block Flask's default port 5000. There is no public registration, and
 the app permits only one admin account. The local database is ignored by Git.
+
+To let the admin publish to GitHub Pages, create a **fine-grained personal
+access token** for only `rynyllalvarezinhaynes-lgtm/student-portfolio`, with
+**Contents: Read and write** permission. Set it in the same PowerShell window
+before starting Flask, as shown above. Never commit the token or paste it into
+chat. The app commits content to `static/site-content.json` and uploaded images
+to `static/uploads/` on `main`; GitHub Pages then rebuilds the public site.
+Without `GITHUB_TOKEN`, the admin reports that GitHub publishing is unavailable
+and won't claim changes were published.
 
 ## Admin and Hosting
 
-The admin editor saves content and image uploads to the Flask application's
-SQLite database, so GitHub Pages alone cannot run it. The Flask app can be
-deployed to PythonAnywhere or another Python-capable host.
+The photo gallery is editable from the admin panel. You can add photos,
+change captions and alt text, remove gallery entries, and replace the existing
+profile/project images. Saving content commits the updated JSON to GitHub;
+uploaded images are committed to the repository as well.
+
+GitHub Pages serves the public portfolio and its JSON content, but cannot run
+the Flask login/editor itself. Run the Flask admin locally or deploy it to
+PythonAnywhere or another Python-capable host. If hosted, configure
+`FLASK_SECRET_KEY`, `GITHUB_TOKEN`, and `SESSION_COOKIE_SECURE=true` in the
+hosting environment; keep the SQLite database and uploads on persistent,
+writable storage.
 
 For PythonAnywhere, create a web app using Flask and the Python version selected
 for the project, then:
 
 1. Upload/clone this repository and install dependencies with
    `pip install -r requirements.txt` in the web app's virtual environment.
-2. Set `FLASK_SECRET_KEY` to a long, random value in the web app environment.
-   Also set `SESSION_COOKIE_SECURE=true` when the site is served over HTTPS.
+2. Set `FLASK_SECRET_KEY` to a long, random value and `GITHUB_TOKEN` to the
+   fine-grained repository token in the web app environment. Also set
+   `SESSION_COOKIE_SECURE=true` when the site is served over HTTPS.
 3. Configure `PORTFOLIO_DATABASE` to a persistent writable path, for example
    `/home/<username>/portfolio-data/portfolio.sqlite3`, and create its parent
    folder. The `static/uploads/` folder must also be writable by the web app.
@@ -103,9 +123,9 @@ for the project, then:
    the web app, then visit `/admin`.
 
 Do not use Flask's development server in production. Keep the database,
-uploaded images, and secret key out of Git backups that are publicly accessible.
-GitHub Pages may serve the static HTML snapshot, but it does not provide the
-login, image upload, or persistent editing features.
+GitHub token, and secret key out of Git backups that are publicly accessible.
+The GitHub token must have access only to this repository and only the
+permissions needed to read and write its contents.
 
 ## Folder Structure
 
@@ -118,7 +138,8 @@ templates/                 Admin login and editor pages
 static/
   admin.css                Admin dashboard styles
   admin.js                 Admin editor and image upload behavior
-  site-content.js          Loads saved content into the portfolio page
+  site-content.js          Loads saved content and photo gallery
+  site-content.json        Created by first admin save; published page content
   portfolio.css            Responsive theme and animations
   portfolio.js             Scroll-reveal behavior
   galaxy.js                Interactive Milky Way visualization

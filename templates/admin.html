@@ -19,12 +19,28 @@
     <main class="admin-main">
       <p class="admin-eyebrow">PRIVATE PORTFOLIO DASHBOARD</p>
       <h1>Edit your portfolio</h1>
-      <p class="admin-description">Changes are saved to the private site database. You can update text, links, skills, and project images here.</p>
+      <p class="admin-description">Update text, links, skills, project images, and your photo gallery here.</p>
       <p class="admin-notice"><strong>Administrator only:</strong> there is no public sign-up. The single admin account is created from the server terminal.</p>
+      <p id="github-publishing-status" class="github-publishing-status" role="status" aria-live="polite">Checking GitHub publishing setup...</p>
       <section class="admin-panel" aria-labelledby="images-heading">
         <h2 id="images-heading">Portfolio images</h2>
-        <p>Upload an image to replace the current one. JPG, PNG, WEBP, and GIF files up to 5 MB are supported.</p>
+        <p>Replace an existing portfolio image. JPG, PNG, WEBP, and GIF files up to 5 MB are supported. After uploading, save all content to publish the replacement.</p>
         <div id="image-fields" class="image-fields"></div>
+      </section>
+      <section class="admin-panel" aria-labelledby="photo-gallery-heading">
+        <h2 id="photo-gallery-heading">Photo gallery</h2>
+        <p>Add, caption, edit alt text, or remove photos shown in the public portfolio gallery. Uploads are published to the GitHub repository; save all content to update the live gallery.</p>
+        <div id="gallery-fields" class="gallery-fields"></div>
+        <div class="gallery-add">
+          <h3>Add a photo</h3>
+          <label for="gallery-photo-file">Choose photo</label>
+          <input id="gallery-photo-file" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" />
+          <label for="gallery-photo-caption">Caption</label>
+          <input id="gallery-photo-caption" type="text" maxlength="500" />
+          <label for="gallery-photo-alt">Image description (alt text)</label>
+          <input id="gallery-photo-alt" type="text" maxlength="500" />
+          <button id="gallery-photo-upload" class="admin-button admin-button-secondary" type="button">Upload photo</button>
+        </div>
       </section>
       <form id="content-form" class="admin-panel">
         <h2>Site content</h2>

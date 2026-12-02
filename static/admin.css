@@ -119,6 +119,23 @@ h3 {
   line-height: 1.5;
 }
 
+.github-publishing-status {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgba(166, 223, 193, 0.35);
+  border-radius: 7px;
+  background: rgba(166, 223, 193, 0.07);
+  color: #a6dfc1;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.github-publishing-status.is-error {
+  border-color: rgba(255, 154, 154, 0.4);
+  background: rgba(255, 154, 154, 0.07);
+  color: #ff9a9a;
+}
+
 label {
   display: grid;
   gap: 0.45rem;
@@ -289,6 +306,81 @@ a:focus-visible {
   margin-top: 0;
 }
 
+.gallery-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.gallery-edit-card {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.gallery-edit-card > img {
+  width: 100%;
+  height: 150px;
+  border-radius: 5px;
+  background: #090b12;
+  object-fit: cover;
+}
+
+.gallery-edit-fields {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.gallery-edit-fields label,
+.gallery-add label {
+  margin-top: 0;
+  font-size: 0.8rem;
+}
+
+.gallery-edit-fields input,
+.gallery-add input {
+  padding: 0.6rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.gallery-edit-fields code {
+  overflow-wrap: anywhere;
+  color: #b7bbca;
+  font-size: 0.72rem;
+}
+
+.gallery-edit-fields .admin-button,
+.gallery-add .admin-button {
+  margin-top: 0;
+}
+
+.gallery-add {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: end;
+  gap: 0.8rem 1rem;
+  padding: 1rem;
+  border: 1px dashed rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+}
+
+.gallery-add h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.gallery-add > input[type="file"] {
+  padding: 0.45rem;
+  font-size: 0.76rem;
+}
+
 .admin-status {
   min-height: 1.5rem;
   margin-top: 1rem;
@@ -313,6 +405,10 @@ a:focus-visible {
   }
 
   .content-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery-edit-card {
     grid-template-columns: minmax(0, 1fr);
   }
 }

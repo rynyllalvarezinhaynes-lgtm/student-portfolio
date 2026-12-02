@@ -1,9 +1,15 @@
 (() => {
   const contentFields = document.getElementById("content-fields");
   const imageFields = document.getElementById("image-fields");
+  const galleryFields = document.getElementById("gallery-fields");
   const status = document.getElementById("admin-status");
+  const githubStatus = document.getElementById("github-publishing-status");
   const form = document.getElementById("content-form");
   const saveButton = document.getElementById("save-button");
+  const photoFile = document.getElementById("gallery-photo-file");
+  const photoCaption = document.getElementById("gallery-photo-caption");
+  const photoAlt = document.getElementById("gallery-photo-alt");
+  const photoUploadButton = document.getElementById("gallery-photo-upload");
   const csrfToken = window.portfolioAdminCsrfToken;
   const imageNames = {
     profilePortrait: "Profile portrait",
@@ -135,7 +141,7 @@
           preview.src = result.path;
           currentPath.textContent = result.path;
           input.value = "";
-          setStatus(`${title.textContent} updated.`);
+          setStatus(result.message);
         } catch (error) {
           setStatus(error.message, true);
           upload.disabled = false;
@@ -146,17 +152,122 @@
     });
   };
 
+  const renderPhotoFields = () => {
+    galleryFields.replaceChildren();
+    content.photos.items.forEach((photo, index) => {
+      const card = document.createElement("article");
+      card.className = "gallery-edit-card";
+      const preview = document.createElement("img");
+      preview.src = photo.image;
+      preview.alt = "";
+      preview.loading = "lazy";
+      const fields = document.createElement("div");
+      fields.className = "gallery-edit-fields";
+      const captionLabel = document.createElement("label");
+      captionLabel.textContent = `Photo ${index + 1} caption`;
+      const captionInput = document.createElement("input");
+      captionInput.type = "text";
+      captionInput.maxLength = 500;
+      captionInput.value = photo.caption;
+      captionLabel.appendChild(captionInput);
+      captionInput.addEventListener("input", () => {
+        photo.caption = captionInput.value;
+      });
+      const altLabel = document.createElement("label");
+      altLabel.textContent = "Image description (alt text)";
+      const altInput = document.createElement("input");
+      altInput.type = "text";
+      altInput.maxLength = 500;
+      altInput.value = photo.alt;
+      altLabel.appendChild(altInput);
+      altInput.addEventListener("input", () => {
+        photo.alt = altInput.value;
+      });
+      const path = document.createElement("code");
+      path.textContent = photo.image;
+      const removeButton = document.createElement("button");
+      removeButton.className = "admin-button admin-button-secondary";
+      removeButton.type = "button";
+      removeButton.textContent = "Remove from gallery";
+      removeButton.addEventListener("click", () => {
+        content.photos.items.splice(index, 1);
+        renderPhotoFields();
+        setStatus("Photo removed from the draft. Save all content to publish the change.");
+      });
+      fields.append(captionLabel, altLabel, path, removeButton);
+      card.append(preview, fields);
+      galleryFields.appendChild(card);
+    });
+
+    photoUploadButton.disabled = content.photos.items.length >= 24;
+    if (photoUploadButton.disabled) {
+      photoUploadButton.title = "The gallery can contain up to 24 photos.";
+    } else {
+      photoUploadButton.removeAttribute("title");
+    }
+  };
+
+  photoUploadButton.addEventListener("click", async () => {
+    if (!content) return;
+    if (!photoFile.files || !photoFile.files[0]) {
+      setStatus("Choose a photo file first.", true);
+      return;
+    }
+    if (content.photos.items.length >= 24) {
+      setStatus("The gallery can contain up to 24 photos.", true);
+      return;
+    }
+    photoUploadButton.disabled = true;
+    setStatus("Uploading photo to GitHub...");
+    try {
+      const body = new FormData();
+      body.append("slot", "gallery");
+      body.append("image", photoFile.files[0]);
+      const result = await requestJson("/api/admin/images", {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken },
+        body,
+      });
+      content.photos.items.push({
+        image: result.path,
+        alt: photoAlt.value.trim(),
+        caption: photoCaption.value.trim(),
+      });
+      photoFile.value = "";
+      photoAlt.value = "";
+      photoCaption.value = "";
+      renderPhotoFields();
+      setStatus(result.message);
+    } catch (error) {
+      setStatus(error.message, true);
+      photoUploadButton.disabled = false;
+    }
+  });
+
   const loadContent = async () => {
     setStatus("Loading portfolio content...");
     try {
       const result = await requestJson("/api/admin/content");
       content = result.content;
+      githubStatus.textContent = result.githubPublishingConfigured
+        ? `Connected to ${result.githubRepository} (${result.githubBranch}). Saving content publishes changes to GitHub Pages.`
+        : "GitHub publishing is not configured. Set GITHUB_TOKEN on the Flask server before uploading or saving changes.";
+      githubStatus.classList.toggle("is-error", !result.githubPublishingConfigured);
       contentFields.replaceChildren();
       Object.entries(content).forEach(([key, value]) => {
         if (key === "images") return;
+        if (key === "photos") {
+          value = {
+            kicker: value.kicker,
+            titleLead: value.titleLead,
+            titleAccent: value.titleAccent,
+            description: value.description,
+          };
+        }
         appendTextFields(contentFields, value, key, 0);
       });
       renderImageFields(content.images);
+      renderPhotoFields();
       setStatus("Content loaded. Remember to save your text edits.");
     } catch (error) {
       setStatus(error.message, true);
@@ -176,7 +287,7 @@
         const target = parts.reduce((value, part) => value[part], content);
         target[key] = field.value;
       });
-      await requestJson("/api/admin/content", {
+      const result = await requestJson("/api/admin/content", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -184,7 +295,7 @@
         },
         body: JSON.stringify({ content }),
       });
-      setStatus("Portfolio content saved.");
+      setStatus(result.message || "Portfolio content saved and published to GitHub Pages.");
     } catch (error) {
       setStatus(error.message, true);
     } finally {
