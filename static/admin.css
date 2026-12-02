@@ -438,3 +438,8 @@ a:focus-visible {
 .project-image-preview[hidden] {
   display: none;
 }
+.admin-add-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

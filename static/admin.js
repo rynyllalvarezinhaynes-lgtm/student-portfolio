@@ -33,6 +33,8 @@
     }],
   };
   const editorPanels = document.querySelectorAll(".admin-panel");
+  const addActions = new Map(Array.from(document.querySelectorAll("[data-add-content]"),
+    (button) => [button.dataset.addContent, button]));
 
   const setBusy = (value) => {
     busy = value;
@@ -189,12 +191,16 @@
             }));
             list.append(row);
           });
-          const add = actionButton(`Add ${name}`, () => {
+          const addItem = () => {
             value.push(structuredClone(template));
             renderItems();
-            list.children[list.children.length - 2]?.querySelector("textarea")?.focus();
-          });
+            list.children[list.children.length - 2].querySelector("textarea").focus();
+          };
+          const add = actionButton(`Add ${name}`, addItem);
           add.disabled = value.length >= 30;
+          const shortcut = addActions.get(path);
+          shortcut.disabled = add.disabled;
+          shortcut.onclick = addItem;
           list.append(add);
         };
         renderItems();
@@ -328,6 +334,9 @@
     });
 
     photoUploadButton.disabled = content.photos.items.length >= 24;
+    const shortcut = addActions.get("photos.items");
+    shortcut.disabled = photoUploadButton.disabled;
+    shortcut.onclick = () => photoFile.focus();
     if (photoUploadButton.disabled) {
       photoUploadButton.title = "The gallery can contain up to 24 photos.";
     } else {

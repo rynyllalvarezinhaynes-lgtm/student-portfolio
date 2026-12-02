@@ -22,6 +22,17 @@
       <p class="admin-description">Edit existing content, add projects and skills, and manage your photo gallery.</p>
       <p class="admin-notice"><strong>Administrator only:</strong> there is no public sign-up. The single admin account is created from the server terminal.</p>
       <p id="github-publishing-status" class="github-publishing-status" role="status" aria-live="polite">Checking GitHub publishing setup...</p>
+      <section class="admin-panel" aria-labelledby="add-content-heading">
+        <h2 id="add-content-heading">Add to your portfolio</h2>
+        <div class="admin-add-actions">
+          <button class="admin-button admin-button-secondary" type="button" data-add-content="projects.custom" disabled>Add project</button>
+          <button class="admin-button admin-button-secondary" type="button" data-add-content="skills.technical" disabled>Add technical skill</button>
+          <button class="admin-button admin-button-secondary" type="button" data-add-content="skills.soft" disabled>Add soft skill</button>
+          <button class="admin-button admin-button-secondary" type="button" data-add-content="about.paragraphs" disabled>Add About paragraph</button>
+          <button class="admin-button admin-button-secondary" type="button" data-add-content="about.facts" disabled>Add About fact</button>
+          <button class="admin-button admin-button-secondary" type="button" data-add-content="photos.items" disabled>Add gallery photo</button>
+        </div>
+      </section>
       <section class="admin-panel" aria-labelledby="images-heading">
         <h2 id="images-heading">Portfolio images</h2>
         <p>Replace profile images or upload a screenshot for each project section. JPG, PNG, WEBP, and GIF files up to 5 MB are supported. After uploading, save all content to apply replacements.</p>
