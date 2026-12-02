@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10101b" />
+    <title>Asteroid Defense - Rynyll A. Inhaynes</title>
+    <link rel="stylesheet" href="static/portfolio.css" />
+    <script src="static/asteroid-game.js" defer></script>
+  </head>
+  <body class="game-page">
+    <header class="game-page-header">
+      <a class="wordmark" href="index.html">
+        <span class="wordmark-mark" aria-hidden="true">✳</span>
+        <span>RYNYLL A. INHAYNES <small>CREATIVE PORTFOLIO</small></span>
+      </a>
+      <a class="game-back-link" href="index.html#project-asteroid-game">← Back to portfolio</a>
+    </header>
+
+    <main class="game-page-main">
+      <div class="game-page-heading">
+        <p>03 / MINI GAME</p>
+        <h1>Asteroid <em>Defense.</em></h1>
+      </div>
+      <div class="game-page-stage asteroid-game" data-asteroid-game>
+        <div class="asteroid-game-hud" aria-live="polite">
+          <span>SCORE <b data-asteroid-score>00</b></span>
+          <span>TIME <b data-asteroid-time>30</b></span>
+          <span>ACCURACY <b data-asteroid-accuracy>0%</b></span>
+        </div>
+        <canvas
+          id="asteroid-game-canvas"
+          tabindex="0"
+          aria-label="Asteroid Defense mini game. Click moving asteroids to shoot them."
+        >
+          Your browser does not support this mini game canvas.
+        </canvas>
+        <button class="asteroid-start" type="button" data-asteroid-start>
+          <span data-asteroid-start-label>Start mission</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <span class="visually-hidden" data-asteroid-status role="status" aria-live="polite"></span>
+      </div>
+      <p class="game-page-instructions">Click or tap an asteroid to shoot it. Score as many hits as possible in 30 seconds.</p>
+    </main>
+  </body>
+</html>

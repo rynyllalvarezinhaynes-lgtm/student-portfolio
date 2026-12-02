@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin sign in | Rynyll's Portfolio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}" />
+  </head>
+  <body class="admin-page">
+    <main class="login-card">
+      <a class="admin-home-link" href="/">← View portfolio</a>
+      <p class="admin-eyebrow">PRIVATE PORTFOLIO DASHBOARD</p>
+      <h1>Admin sign in</h1>
+      <p class="admin-description">Only the portfolio administrator can edit site content and images.</p>
+      {% if error %}
+      <p class="admin-error" role="alert">{{ error }}</p>
+      {% endif %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label for="email">Admin email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button class="admin-button" type="submit">Sign in</button>
+      </form>
+    </main>
+  </body>
+</html>

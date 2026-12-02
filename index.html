@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Rynyll A. Inhaynes is a third-year BSIT student interested in game making, modding, pixel art, and interactive animation."
+    />
+    <meta name="theme-color" content="#10101b" />
+    <title data-site-title>Rynyll A. Inhaynes - Creative Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="static/portfolio.css" />
+    <script src="static/portfolio.js" defer></script>
+    <script src="static/galaxy.js" defer></script>
+    <script src="static/space-effects.js" defer></script>
+    <script src="static/asteroid-game.js" defer></script>
+    <script src="static/site-content.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="starfield" aria-hidden="true"></div>
+    <canvas class="space-background" data-space-background aria-hidden="true"></canvas>
+
+    <header class="site-header">
+      <a class="wordmark" href="#top" aria-label="Rynyll A. Inhaynes portfolio home">
+        <span class="wordmark-mark" aria-hidden="true">✳</span>
+        <span>RYNYLL A. INHAYNES <small>CREATIVE PORTFOLIO</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#about">About</a>
+        <a href="#work">Selected work</a>
+        <a href="#skills">Skills</a>
+        <a class="nav-contact" href="#contact">Say hello <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> <span data-site-text="hero.eyebrow">GAMES · PIXEL ART · MODDING</span></p>
+          <p class="hero-kanji" aria-label="A creative log" data-site-text="hero.kanji">創作の記録</p>
+          <h1 id="hero-title"><span data-site-text="hero.titleLine1">A little art.</span><br /><span data-site-text="hero.titlePrefix">A little </span><em data-site-text="hero.titleAccent">otherworld.</em></h1>
+          <p class="hero-intro" data-site-text="hero.intro">
+            Hi, I’m Rynyll A. Inhaynes, a third-year BSIT student who enjoys
+            making fun things with code, including games, mods, and pixel art.
+            I hope to keep learning and build even better things in the future.
+          </p>
+          <p class="hero-study" data-site-text="hero.study">BSIT · 3RD YEAR · GAMES &amp; MODDING</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#work"><span data-site-text="hero.primaryLink">Explore the archive</span> <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="#about"><span data-site-text="hero.secondaryLink">A little about me</span> <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-coordinate" aria-hidden="true" data-site-text="hero.coordinate">PORTFOLIO IN PROGRESS · 001</div>
+        </div>
+
+        <div class="hero-art" aria-label="Japanese-inspired photo gallery">
+          <div class="moon-halo" aria-hidden="true"></div>
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="torii-mark" aria-hidden="true"><span></span></div>
+          <figure class="poster-frame">
+            <div class="poster-illustration art-gallery" data-art-gallery role="region" aria-roledescription="carousel" aria-label="Rynyll's photo gallery">
+              <figure class="art-gallery-slide is-active" data-art-slide aria-hidden="false" aria-label="Photo 1 of 2">
+                <img src="static/images/rynyll-profile.jpg" data-site-image="profilePortrait" data-site-alt="imageAlts.profilePortrait" alt="Portrait of Rynyll A. Inhaynes" fetchpriority="high" />
+                <span class="art-gallery-tag">PORTRAIT · 01</span>
+              </figure>
+              <figure class="art-gallery-slide" data-art-slide aria-hidden="true" aria-label="Photo 2 of 2">
+                <img src="static/images/rynyll-outdoors.jpg" data-site-image="profileOutdoors" data-site-alt="imageAlts.profileOutdoors" alt="Rynyll standing outdoors on a sunny day" />
+                <span class="art-gallery-tag">OUTDOORS · 02</span>
+              </figure>
+            </div>
+            <figcaption>
+              <span>RYNYLL A. INHAYNES</span>
+              <span class="art-gallery-controls">
+                <button type="button" data-art-gallery-step="-1" aria-label="Previous photo">←</button>
+                <span data-art-gallery-count aria-live="polite">01 / 02</span>
+                <button type="button" data-art-gallery-step="1" aria-label="Next photo">→</button>
+              </span>
+            </figcaption>
+          </figure>
+          <span class="art-caption" aria-hidden="true">星を見上げて - looking up</span>
+          <span class="art-star art-star-one" aria-hidden="true">✳</span>
+          <span class="art-star art-star-two" aria-hidden="true">✦</span>
+        </div>
+
+        <a class="scroll-cue" href="#about"><span></span> SCROLL TO EXPLORE</a>
+      </section>
+
+      <div class="ticker" aria-label="Art, mods, imagination, repeat">
+        <div class="ticker-track" aria-hidden="true">
+          <span>ART</span><i>✳</i><span>MODS</span><i>✳</i><span>IMAGINATION</span><i>✳</i>
+          <span>ART</span><i>✳</i><span>MODS</span><i>✳</i><span>IMAGINATION</span><i>✳</i>
+        </div>
+      </div>
+
+      <section class="about-section section-wrap section-pad" id="about" aria-labelledby="about-title">
+        <div class="section-kicker reveal"><span>01</span> <span data-site-text="about.kicker">/ THE PERSON BEHIND THE PIXELS</span></div>
+        <div class="about-grid">
+          <h2 class="section-title reveal" id="about-title">About <em data-site-text="about.titleAccent">me.</em></h2>
+          <div class="about-visual reveal" aria-hidden="true">
+            <div class="earth-orbit earth-orbit-one"></div>
+            <div class="earth-orbit earth-orbit-two"></div>
+            <svg class="earth-globe" viewBox="0 0 240 240" role="presentation">
+              <defs>
+                <radialGradient id="earth-ocean" cx="34%" cy="28%" r="75%">
+                  <stop offset="0" stop-color="#6f9fc0" />
+                  <stop offset=".48" stop-color="#285b82" />
+                  <stop offset="1" stop-color="#101d3c" />
+                </radialGradient>
+                <linearGradient id="earth-shadow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset=".48" stop-color="#071126" stop-opacity="0" />
+                  <stop offset="1" stop-color="#071126" stop-opacity=".82" />
+                </linearGradient>
+                <clipPath id="earth-clip"><circle cx="120" cy="120" r="104" /></clipPath>
+              </defs>
+              <circle cx="120" cy="120" r="108" fill="#e7b46a" fill-opacity=".72" />
+              <circle cx="120" cy="120" r="104" fill="url(#earth-ocean)" />
+              <g class="earth-map" clip-path="url(#earth-clip)" fill="#83a879" stroke="#b6c899" stroke-opacity=".45" stroke-width="1.5">
+                <path d="M37 62 52 48 69 45 77 54 72 65 82 73 79 86 66 91 61 108 49 112 44 97 35 89 40 77 31 70Z" />
+                <path d="m67 113 17 2 12 13-3 17-11 13-5 24-10 18-8-13 3-19-9-17 5-18-8-10Z" />
+                <path d="m104 54 15-10 18 2 9 10 19-1 16 11 19 4 11 13-8 12-19-2-9 12-16 1-10 11-13-7-13 5-7-12-18-3-7-15-14-6 2-13 12-5Z" />
+                <path d="m121 119 18-8 19 7 11 15-5 20-12 14-7 25-13 11-10-13 2-18-9-17 4-17-10-8Z" />
+                <path d="m178 166 15-8 17 5 8 13-9 12-18-2-11-8Z" />
+                <path d="m87 34 10-7 12 2-3 9-12 4Z" />
+                <path d="m191 103 11-6 9 6-4 9-13 1Z" />
+                <path d="m24 137 9-4 7 6-6 8-10-2Z" />
+              </g>
+              <circle cx="120" cy="120" r="104" fill="url(#earth-shadow)" />
+              <path d="M40 89c34-25 91-35 142-18" fill="none" stroke="#d7ecf4" stroke-opacity=".22" stroke-width="2" />
+            </svg>
+            <span class="earth-caption">HOME · EARTH</span>
+          </div>
+          <div class="about-copy reveal">
+            <p data-site-text="about.paragraphs.0">
+              Hi, I’m Rynyll A. Inhaynes, a third-year Bachelor of Science in
+              Information Technology student. I’m curious about how digital
+              things work and enjoy turning ideas into small, playful projects.
+            </p>
+            <p data-site-text="about.paragraphs.1">
+              Outside of class, I make games, create pixel-art sprites, and
+              build mods for my own playthroughs. I’m also learning through
+              JavaScript and animation experiments. I hope to keep improving,
+              try new ideas, and make more things people can enjoy.
+            </p>
+            <div class="about-facts">
+              <div><span data-site-text="about.facts.0.label">STUDYING</span><strong data-site-text="about.facts.0.value">BSIT · 3RD YEAR</strong></div>
+              <div><span data-site-text="about.facts.1.label">INTERESTS</span><strong data-site-text="about.facts.1.value">GAMES · MODDING · PIXEL ART</strong></div>
+              <div><span data-site-text="about.facts.2.label">GOAL</span><strong data-site-text="about.facts.2.value">BUILD BETTER THINGS</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="enso-stamp" aria-hidden="true">余白</div>
+      </section>
+
+      <section class="work-section section-wrap section-pad" id="work" aria-labelledby="work-title">
+        <div class="section-kicker reveal"><span>02</span> <span data-site-text="work.kicker">/ A FEW THINGS I'VE MADE</span></div>
+        <div class="section-heading reveal">
+          <div>
+            <h2 class="section-title" id="work-title"><span data-site-text="work.titleLead">Selected </span><em data-site-text="work.titleAccent">work.</em></h2>
+            <p class="section-subtitle" data-site-text="work.subtitle">Game making, modding, pixel art, and interactive animation.</p>
+          </div>
+          <span class="work-count">作品集 <b>06</b></span>
+        </div>
+
+        <div class="work-slider-shell reveal">
+          <div class="work-slider-heading">
+            <div>
+              <p class="work-slider-kicker" data-site-text="work.sliderKicker">NEWEST TRANSMISSIONS · 01-03</p>
+              <h3 class="work-slider-title"><span data-site-text="work.sliderLead">Fresh </span><em data-site-text="work.sliderAccent">transmissions.</em></h3>
+            </div>
+            <div class="work-slider-controls" aria-label="Project slider controls">
+              <button type="button" data-work-slider-step="-1" aria-label="Scroll to previous projects" disabled>←</button>
+              <button type="button" data-work-slider-step="1" aria-label="Scroll to next projects">→</button>
+            </div>
+          </div>
+          <div class="work-slider" data-work-slider role="region" aria-label="Newest portfolio projects" tabindex="0">
+            <article class="project-card work-slide" id="project-games" role="group" aria-label="Project 1 of 3">
+              <div class="project-image project-evidence">
+                <img
+                  class="project-evidence-image"
+                  src="static/images/pokemon-essentials-rpg-maker-xp.png"
+                  data-site-image="games"
+                  data-site-alt="imageAlts.games"
+                  alt="RPG Maker XP with Pokémon Essentials, showing a town map being edited."
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="project-meta"><span data-site-text="projects.games.meta.0">01 / GAME CREATION</span><span data-site-text="projects.games.meta.1">FOR FUN</span></div>
+              <h3 data-site-text="projects.games.title">Games for fun</h3>
+              <p class="project-description" data-site-text="projects.games.description">I make games for fun with RPG Maker XP and Pokémon Essentials, building map layouts and exploring new ideas.</p>
+              <p class="project-contribution"><b data-site-text="projects.contributionLabel">My contribution</b> - <span data-site-text="projects.games.contribution">I create and edit maps for my game ideas with RPG Maker XP and Pokémon Essentials.</span></p>
+              <div class="project-tools"><span data-site-text="projects.games.tools.0">RPG Maker XP</span><span data-site-text="projects.games.tools.1">Pokémon Essentials</span></div>
+            </article>
+
+            <article class="project-card work-slide" id="project-rocket" role="group" aria-label="Project 2 of 3">
+              <div class="project-image project-artwork rocket-demo" data-rocket-demo>
+                <span class="project-art-kicker" aria-hidden="true">JAVASCRIPT FLIGHT TEST</span>
+                <span class="rocket-planet" aria-hidden="true"></span>
+                <span class="rocket-star rocket-star-one" aria-hidden="true">✦</span>
+                <span class="rocket-star rocket-star-two" aria-hidden="true">✳</span>
+                <span class="rocket-smoke-layer" data-rocket-smoke aria-hidden="true"></span>
+                <button class="rocket-launch" type="button" data-rocket-launch aria-label="Launch the rocket animation">
+                  <svg class="rocket-icon" viewBox="0 0 64 80" aria-hidden="true" focusable="false">
+                    <path class="rocket-flame" d="M32 75c-2-8-12-13-8-23l8 5 8-5c4 10-6 15-8 23Z" />
+                    <path class="rocket-fin" d="m18 43-10 15 18-5m20-10 10 15-18-5" />
+                    <path class="rocket-hull" d="M32 5C20 16 17 31 19 51l13 8 13-8C47 31 44 16 32 5Z" />
+                    <circle class="rocket-window" cx="32" cy="31" r="5" />
+                  </svg>
+                </button>
+                <span class="rocket-prompt" aria-hidden="true">PRESS TO LAUNCH</span>
+                <span class="project-art-footer" aria-hidden="true">A LITTLE MOTION EXPERIMENT</span>
+                <span class="visually-hidden" data-rocket-status role="status" aria-live="polite"></span>
+              </div>
+              <div class="project-meta"><span data-site-text="projects.rocket.meta.0">02 / JAVASCRIPT ART</span><span data-site-text="projects.rocket.meta.1">INTERACTIVE</span></div>
+              <h3 data-site-text="projects.rocket.title">Rocket launch animation</h3>
+              <p class="project-description" data-site-text="projects.rocket.description">A JavaScript animation experiment. Press the rocket to send it straight up through a custom space scene, leaving a trail of smoke.</p>
+              <p class="project-contribution"><b data-site-text="projects.contributionLabel">My contribution</b> - <span data-site-text="projects.rocket.contribution">I came up with the rocket concept and interaction, then brought it to life with JavaScript and CSS animation.</span></p>
+              <div class="project-tools"><span data-site-text="projects.rocket.tools.0">JavaScript</span><span data-site-text="projects.rocket.tools.1">CSS animation</span></div>
+            </article>
+
+            <article class="project-card work-slide" id="project-asteroid-game" role="group" aria-label="Project 3 of 3">
+              <div class="project-image asteroid-cover" aria-hidden="true">
+                <span class="asteroid-cover-title" data-site-text="projects.asteroid.title">ASTEROID DEFENSE</span>
+                <span class="asteroid-cover-orbit"></span>
+                <span class="asteroid-cover-rock asteroid-rock-one"></span>
+                <span class="asteroid-cover-rock asteroid-rock-two"></span>
+              </div>
+              <div class="project-meta"><span data-site-text="projects.asteroid.meta.0">03 / MINI GAME</span><span data-site-text="projects.asteroid.meta.1">CLICK TO SHOOT</span></div>
+              <h3 data-site-text="projects.asteroid.title">Asteroid Defense</h3>
+              <p class="project-description" data-site-text="projects.asteroid.description">A 30-second browser mini game where asteroids must be clicked before they leave the play area.</p>
+              <p class="project-contribution"><b data-site-text="projects.contributionLabel">My contribution</b> - <span data-site-text="projects.asteroid.contribution">I designed the game concept and built its scoring, accuracy tracking, and asteroid-shooting interaction with JavaScript and Canvas.</span></p>
+              <div class="project-tools">
+                <span data-site-text="projects.asteroid.tools.0">JavaScript</span><span data-site-text="projects.asteroid.tools.1">Canvas API</span><span data-site-text="projects.asteroid.tools.2">CSS</span>
+                <a class="project-play-link" href="asteroid-game.html" target="_blank" rel="noopener noreferrer">Play game ↗</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <article class="galaxy-project reveal" id="project-milky-way" aria-labelledby="galaxy-title">
+          <div class="galaxy-visual">
+            <div class="galaxy-topline"><span>FIELD NOTE · 001</span><span>THE MILKY WAY</span></div>
+            <canvas
+              id="milky-way-canvas"
+              tabindex="0"
+              aria-label="Interactive stylized three-dimensional Milky Way. Drag to rotate, use plus or minus to zoom, or use the arrow keys."
+            >
+              Your browser does not support this interactive canvas.
+            </canvas>
+            <div class="galaxy-controls">
+              <p>Drag to rotate <span>·</span> scroll or use buttons to zoom <span>·</span> arrow keys to explore</p>
+              <div class="galaxy-control-buttons">
+                <button type="button" data-galaxy-zoom="-1" aria-label="Zoom out">-</button>
+                <button type="button" data-galaxy-reset>Reset view</button>
+                <button type="button" data-galaxy-zoom="1" aria-label="Zoom in">+</button>
+              </div>
+            </div>
+            <span class="visually-hidden" id="galaxy-status" aria-live="polite"></span>
+          </div>
+          <div class="galaxy-copy">
+            <p class="project-meta"><span data-site-text="projects.galaxy.meta.0">03 / INTERACTIVE ART</span><span data-site-text="projects.galaxy.meta.1">3D EXPLORER</span></p>
+            <h3 id="galaxy-title"><span data-site-text="projects.galaxy.titleLead">Milky Way </span><em data-site-text="projects.galaxy.titleAccent">Explorer.</em></h3>
+            <p class="galaxy-description" data-site-text="projects.galaxy.description">
+              A stylized, interactive 3D view of a spiral galaxy. Rotate the star
+              field and zoom in or out to explore its glowing arms from different angles.
+            </p>
+            <p class="project-contribution">
+              <b data-site-text="projects.contributionLabel">My contribution</b> - <span data-site-text="projects.galaxy.contribution">I came up with the interactive galaxy concept and controls, then built a browser demo with JavaScript and Canvas.</span>
+            </p>
+            <div class="project-tools"><span data-site-text="projects.galaxy.tools.0">JavaScript</span><span data-site-text="projects.galaxy.tools.1">Canvas API</span><span data-site-text="projects.galaxy.tools.2">CSS</span></div>
+            <p class="galaxy-note" data-site-text="projects.galaxy.note">A creative visualization, not a map of astronomical measurements.</p>
+          </div>
+        </article>
+
+        <div class="project-grid">
+          <article class="project-card reveal" id="project-lethal-mod">
+            <div class="project-image project-evidence">
+              <img
+                class="project-evidence-image"
+                src="static/images/lethal-mod-sprites.png"
+                data-site-image="lethalMod"
+                data-site-alt="imageAlts.lethalMod"
+                alt="Sprite sheet made for Lethal Mod, a personal Binding of Isaac mod."
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="project-meta"><span data-site-text="projects.lethalMod.meta.0">05 / GAME MOD</span><span data-site-text="projects.lethalMod.meta.1">THE BINDING OF ISAAC</span></div>
+            <h3 data-site-text="projects.lethalMod.title">Lethal Mod</h3>
+            <p class="project-description" data-site-text="projects.lethalMod.description">A fun mod I made for my own playthrough of The Binding of Isaac. This project showcases the sprites I made for it.</p>
+            <p class="project-contribution"><b data-site-text="projects.contributionLabel">My contribution</b> - <span data-site-text="projects.lethalMod.contribution">I made Lethal Mod for my own playthrough and created the sprites shown here.</span></p>
+            <div class="project-tools"><span data-site-text="projects.lethalMod.tools.0">The Binding of Isaac</span><span data-site-text="projects.lethalMod.tools.1">Custom sprites</span></div>
+          </article>
+
+          <article class="project-card reveal" id="project-pixel-art">
+            <div class="project-image project-evidence">
+              <img
+                class="project-evidence-image"
+                src="static/images/aseprite-pixel-art.png"
+                data-site-image="pixelArt"
+                data-site-alt="imageAlts.pixelArt"
+                alt="Aseprite open with a pixel-art Squirtle sprite project."
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="project-meta"><span data-site-text="projects.pixelArt.meta.0">06 / PIXEL ART</span><span data-site-text="projects.pixelArt.meta.1">ASEPRITE</span></div>
+            <h3 data-site-text="projects.pixelArt.title">Aseprite sprite study</h3>
+            <p class="project-description" data-site-text="projects.pixelArt.description">I use Aseprite to work on pixel art. This screenshot shows a sprite project open in my workspace.</p>
+            <p class="project-contribution"><b data-site-text="projects.contributionLabel">My contribution</b> - <span data-site-text="projects.pixelArt.contribution">I use Aseprite for pixel-art work and sprite editing.</span></p>
+            <div class="project-tools"><span data-site-text="projects.pixelArt.tools.0">Aseprite</span><span data-site-text="projects.pixelArt.tools.1">Pixel art</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="skills-section section-wrap section-pad" id="skills" aria-labelledby="skills-title">
+        <div class="section-kicker reveal"><span>03</span> <span data-site-text="skills.kicker">/ THINGS I WORK WITH</span></div>
+        <div class="skills-grid">
+          <div class="skills-intro reveal">
+            <h2 class="section-title" id="skills-title"><span data-site-text="skills.titleLead">Skills for </span><br /><em data-site-text="skills.titleAccent">making things.</em></h2>
+            <p data-site-text="skills.description">A growing mix of technical skills and personal strengths I bring to creative projects.</p>
+          </div>
+          <div class="skills-columns">
+            <div class="skill-panel reveal">
+              <p class="skill-panel-label" data-site-text="skills.technicalLabel">01 / TECHNICAL SKILLS</p>
+              <h3 data-site-text="skills.technicalHeading">Things I can make with</h3>
+              <ul class="skill-list">
+                <li><b data-site-text="skills.technical.0.name">Web basics</b><span data-site-text="skills.technical.0.detail">HTML · CSS · JavaScript</span></li>
+                <li><b data-site-text="skills.technical.1.name">Interactive visuals</b><span data-site-text="skills.technical.1.detail">Canvas API · CSS animation</span></li>
+                <li><b data-site-text="skills.technical.2.name">Game making</b><span data-site-text="skills.technical.2.detail">RPG Maker XP · Pokémon Essentials</span></li>
+                <li><b data-site-text="skills.technical.3.name">Pixel art</b><span data-site-text="skills.technical.3.detail">Aseprite · sprite editing</span></li>
+                <li><b data-site-text="skills.technical.4.name">Modding</b><span data-site-text="skills.technical.4.detail">Lua mod files · Notepad++</span></li>
+              </ul>
+            </div>
+            <div class="skill-panel reveal">
+              <p class="skill-panel-label" data-site-text="skills.softLabel">02 / SOFT SKILLS</p>
+              <h3 data-site-text="skills.softHeading">How I like to work</h3>
+              <ul class="soft-skill-list">
+                <li><span data-site-text="skills.soft.0.name">Curiosity</span><p data-site-text="skills.soft.0.detail">I enjoy exploring how things work and learning new tools.</p></li>
+                <li><span data-site-text="skills.soft.1.name">Creativity</span><p data-site-text="skills.soft.1.detail">I like finding playful ways to bring ideas to life.</p></li>
+                <li><span data-site-text="skills.soft.2.name">Problem-solving</span><p data-site-text="skills.soft.2.detail">I experiment, adjust, and keep working toward a solution.</p></li>
+                <li><span data-site-text="skills.soft.3.name">Patience</span><p data-site-text="skills.soft.3.detail">I’m willing to practice and refine a project as I learn.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact-section section-wrap" id="contact" aria-labelledby="contact-title">
+        <div class="contact-orbit" aria-hidden="true"></div>
+        <p class="section-kicker reveal"><span>04</span> <span data-site-text="contact.kicker">/ THE NEXT TRANSMISSION</span></p>
+        <div class="contact-content reveal">
+          <p class="contact-kanji" aria-hidden="true" data-site-text="contact.kanji">またね</p>
+          <h2 id="contact-title"><span data-site-text="contact.titleLine1">Let's make</span><br /><span data-site-text="contact.titleLine2">something </span><em data-site-text="contact.titleAccent">strange.</em></h2>
+          <p data-site-text="contact.message">Want to talk about games, art, or a project? Reach me here.</p>
+          <div class="contact-links">
+            <a class="button button-light" data-site-href="contact.email" href="mailto:rynyllclashroyale@gmail.com"><span data-site-text="contact.emailLabel">Email me</span> <span aria-hidden="true">↗</span></a>
+            <a class="button button-outline" data-site-href="contact.facebook" href="https://www.facebook.com/rynyll.alvarez.inhaynes" target="_blank" rel="noopener noreferrer"><span data-site-text="contact.facebookLabel">Facebook</span> <span aria-hidden="true">↗</span></a>
+            <a class="button button-outline" href="https://github.com/rynyllalvarezinhaynes-lgtm" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <footer class="site-footer">
+          <a class="wordmark footer-wordmark" href="#top"><span class="wordmark-mark" aria-hidden="true">✳</span> RYNYLL A. INHAYNES</a>
+          <span data-site-text="footer.tagline">Made with curiosity, under the same sky.</span>
+          <a href="#top" data-site-text="footer.backToTop">BACK TO TOP ↑</a>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

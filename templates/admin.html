@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Portfolio editor | Rynyll's Portfolio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}" />
+    <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+  </head>
+  <body class="admin-page">
+    <header class="admin-header">
+      <a class="admin-home-link" href="/">← View portfolio</a>
+      <form method="post" action="{{ url_for('admin_logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="admin-button admin-button-secondary" type="submit">Sign out</button>
+      </form>
+    </header>
+    <main class="admin-main">
+      <p class="admin-eyebrow">PRIVATE PORTFOLIO DASHBOARD</p>
+      <h1>Edit your portfolio</h1>
+      <p class="admin-description">Changes are saved to the private site database. You can update text, links, skills, and project images here.</p>
+      <p class="admin-notice"><strong>Administrator only:</strong> there is no public sign-up. The single admin account is created from the server terminal.</p>
+      <section class="admin-panel" aria-labelledby="images-heading">
+        <h2 id="images-heading">Portfolio images</h2>
+        <p>Upload an image to replace the current one. JPG, PNG, WEBP, and GIF files up to 5 MB are supported.</p>
+        <div id="image-fields" class="image-fields"></div>
+      </section>
+      <form id="content-form" class="admin-panel">
+        <h2>Site content</h2>
+        <p>Edit the text below. Leave a field unchanged to keep its current content.</p>
+        <div id="content-fields" class="content-fields"></div>
+        <button id="save-button" class="admin-button" type="submit">Save all content</button>
+      </form>
+      <p id="admin-status" class="admin-status" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      window.portfolioAdminCsrfToken = {{ csrf_token|tojson }};
+    </script>
+  </body>
+</html>
